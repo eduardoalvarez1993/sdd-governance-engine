@@ -1,0 +1,82 @@
+id: SDD-INVALID-SEMANTIC-DEFAULTS
+title: Invalid Semantic Defaults
+version: 1.0.0
+spec_type: api
+validation_profile: strict
+owner: payments-platform
+status: review
+summary: Fixture proving default_out_of_range and default_enum_mismatch detections.
+
+scope:
+  included:
+    - Validate that field defaults respect declared constraints.
+  excluded:
+    - Runtime authorization.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: Fields must have defaults that satisfy their own constraints.
+
+contracts:
+  endpoint:
+    method: POST
+    path: /v1/orders
+    request:
+      required_fields:
+        - currency
+        - quantity
+      fields:
+        currency:
+          type: string
+          enum:
+            - BRL
+            - USD
+          default: EUR
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 0
+    responses:
+      "201":
+        description: Order created.
+      "400":
+        description: Invalid request.
+
+dependencies:
+  - name: order-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: create_order
+    steps:
+      - validate_request
+      - persist_order
+      - return_response
+
+nfrs:
+  timeout_ms: 2000
+
+edge_cases:
+  - invalid_currency
+  - zero_quantity
+
+examples:
+  - name: valid_order
+    request:
+      currency: BRL
+      quantity: 10
+    expected_status_code: 201
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.endpoint.request.fields
+
+gate_policy:
+  blocking:
+    - default_out_of_range
+    - default_enum_mismatch

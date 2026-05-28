@@ -1,0 +1,21 @@
+id: SDD-REAL-MALFORMED-YAML
+title: Malformed Enterprise YAML
+version: 1.0.0
+spec_type: api
+validation_profile: enterprise
+owner: platform
+status: review
+summary: This file intentionally has malformed YAML for parser and CLI work.
+requirements:
+  - id: RQ-001
+    priority: must
+    description: Parser errors must be actionable.
+contracts:
+  endpoint:
+    method: POST
+    path: /broken
+    responses:
+      "200":
+        description: OK
+      "400"
+        description: Missing colon after status code.

@@ -1,0 +1,77 @@
+id: SDD-REAL-LEGACY-API
+title: Legacy Customer Lookup API
+version: 0.9.0
+spec_type: api
+validation_profile: strict
+owner: customer-platform
+status: review
+summary: Normalize the legacy customer lookup endpoint before exposing it to new clients.
+
+scope:
+  included:
+    - Keep the existing lookup route.
+    - Require document_id and tenant_id for new clients.
+  excluded:
+    - Customer creation.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The API must reject requests without tenant_id or document_id.
+
+contracts:
+  endpoint:
+    method: GET
+    path: /legacy/customer/search
+    request:
+      required_fields:
+        - tenant_id
+        - document_id
+      fields:
+        tenant_id:
+          type: string
+    responses:
+      "404":
+        description: Customer not found.
+      "500":
+        description: Legacy system failure.
+
+dependencies:
+  - name: legacy-crm
+    type: external_api
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: lookup_customer
+    steps:
+      - validate_request
+      - query_legacy_crm
+      - return_response
+
+nfrs:
+  timeout_ms: 2500
+
+edge_cases:
+  - customer_not_found
+
+examples:
+  - name: active_customer
+    request:
+      tenant_id: TEN-001
+      document_id: DOC-123
+      channel: mobile
+    expected_status_code: 200
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.endpoint.request.required_fields
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_api_success_response
+    - required_field_not_declared
+    - example_field_not_declared
+    - example_status_code_not_declared

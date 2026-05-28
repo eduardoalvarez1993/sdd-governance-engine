@@ -1,0 +1,77 @@
+id: SDD-INVALID-ORPHAN-STATE
+title: Workflow With Orphan State
+version: 1.0.0
+spec_type: workflow
+validation_profile: strict
+owner: payments-platform
+status: review
+summary: Fixture proving orphan_state detection when a declared state appears in no transition.
+
+scope:
+  included:
+    - Route payments to manual review.
+  excluded:
+    - Fraud scoring.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: Workflow must end with approved or rejected.
+
+contracts:
+  workflow:
+    steps:
+      - receive_payment
+      - assign_reviewer
+      - capture_decision
+    states:
+      - pending_review
+      - approved
+      - rejected
+      - archived
+    transitions:
+      - from: pending_review
+        to: approved
+        on: approve
+      - from: pending_review
+        to: rejected
+        on: reject
+    known_failures:
+      - reviewer_timeout
+    completion_criteria:
+      - Decision is persisted.
+
+dependencies:
+  - name: reviewer-portal
+    type: internal_app
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: review_payment
+    steps:
+      - receive_payment
+      - assign_reviewer
+      - capture_decision
+
+nfrs:
+  timeout_ms: 86400000
+
+edge_cases:
+  - reviewer_timeout
+
+examples:
+  - name: approved_payment
+    initial_state: pending_review
+    event: approve
+    final_state: approved
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.workflow.states
+      - contracts.workflow.transitions
+
+gate_policy:
+  blocking:
+    - orphan_state

@@ -1,0 +1,89 @@
+{
+  "id": "SDD-PAYMENT-API",
+  "title": "Create Payment API",
+  "version": "1.0.0",
+  "spec_type": "api",
+  "validation_profile": "strict",
+  "owner": "payments-platform",
+  "status": "review",
+  "summary": "Register a card payment request and return a deterministic processing result.",
+  "scope": {
+    "included": [
+      "Create a POST endpoint for card payment registration.",
+      "Validate required input fields before calling external services.",
+      "Return deterministic status codes for success and known failures."
+    ],
+    "excluded": [
+      "Card tokenization.",
+      "Chargeback handling.",
+      "Refund flow."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "RQ-001",
+      "priority": "must",
+      "description": "The API must reject requests without customer_id, amount, currency or card_token."
+    }
+  ],
+  "contracts": {
+    "endpoint": {
+      "method": "POST",
+      "path": "/v1/payments",
+      "responses": {
+        "201": {
+          "description": "Payment record created."
+        },
+        "400": {
+          "description": "Invalid request."
+        }
+      }
+    }
+  },
+  "dependencies": [
+    {
+      "name": "acquirer-gateway",
+      "type": "external_api",
+      "status": "approved",
+      "minimum_version": "v2"
+    }
+  ],
+  "flows": [
+    {
+      "id": "FLOW-001",
+      "name": "create_payment",
+      "steps": [
+        "validate_request",
+        "create_payment_record",
+        "return_response"
+      ]
+    }
+  ],
+  "nfrs": {
+    "timeout_ms": 3000
+  },
+  "edge_cases": [
+    "invalid_currency"
+  ],
+  "examples": [
+    {
+      "name": "valid_payment",
+      "expected_status_code": 201
+    }
+  ],
+  "traceability": {
+    "RQ-001": {
+      "implemented_by": [
+        "contracts.endpoint.responses.400"
+      ]
+    }
+  },
+  "gate_policy": {
+    "blocking": [
+      "placeholder_detected",
+      "missing_dependency",
+      "deterministic_failure"
+    ]
+  }
+}
+

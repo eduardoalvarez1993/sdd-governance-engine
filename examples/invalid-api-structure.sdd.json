@@ -1,0 +1,83 @@
+{
+  "id": "SDD-INVALID-API-STRUCTURE",
+  "title": "Invalid API Structure",
+  "version": "1.0.0",
+  "spec_type": "api",
+  "validation_profile": "strict",
+  "owner": "payments-platform",
+  "status": "review",
+  "summary": "Fixture proving deterministic API structure failures.",
+  "scope": {
+    "included": [
+      "Expose an endpoint with enough structure to be implemented deterministically."
+    ],
+    "excluded": [
+      "Runtime behavior."
+    ]
+  },
+  "requirements": [
+    {
+      "id": "RQ-001",
+      "priority": "must",
+      "description": "The API must expose a deterministic endpoint contract."
+    }
+  ],
+  "contracts": {
+    "endpoint": {
+      "request": {
+        "required_fields": [
+          "customer_id"
+        ]
+      },
+      "responses": {
+        "400": {
+          "description": "Invalid request."
+        }
+      }
+    }
+  },
+  "dependencies": [
+    {
+      "name": "payment-database",
+      "type": "database",
+      "status": "approved"
+    }
+  ],
+  "flows": [
+    {
+      "id": "FLOW-001",
+      "name": "invalid_api_contract",
+      "steps": [
+        "receive_request",
+        "return_response"
+      ]
+    }
+  ],
+  "nfrs": {
+    "timeout_ms": 3000
+  },
+  "edge_cases": [
+    "invalid_request"
+  ],
+  "examples": [
+    {
+      "name": "invalid_request",
+      "expected_status_code": 400
+    }
+  ],
+  "traceability": {
+    "RQ-001": {
+      "implemented_by": [
+        "contracts.endpoint"
+      ]
+    }
+  },
+  "gate_policy": {
+    "blocking": [
+      "placeholder_detected",
+      "missing_api_endpoint_method",
+      "missing_api_endpoint_path",
+      "missing_api_success_response"
+    ]
+  }
+}

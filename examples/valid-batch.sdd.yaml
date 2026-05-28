@@ -1,0 +1,74 @@
+id: SDD-PAYMENT-BATCH
+title: Payment Summary Batch
+version: 1.0.0
+spec_type: batch
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Generate the daily payment summary for finance.
+
+scope:
+  included:
+    - Process approved payments for one accounting date.
+  excluded:
+    - Manual finance adjustments.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The batch must be idempotent by accounting date.
+
+contracts:
+  batch:
+    schedule_window: 01:00-03:00 UTC
+    input:
+      source_table: payments
+      filter: status = PAYMENT_APPROVED
+    output:
+      target_table: payment_daily_summary
+    idempotency:
+      key: accounting_date
+      duplicate_behavior: replace_partition
+    reprocessing:
+      mode: date_partition
+      max_days_back: 31
+    failure_handling:
+      partial_failure: rollback_partition
+      alert_channel: finance-ops
+
+dependencies:
+  - name: payment-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: generate_daily_summary
+    steps:
+      - select_payments
+      - aggregate_by_date
+      - replace_summary_partition
+
+nfrs:
+  timeout_ms: 7200000
+
+edge_cases:
+  - empty_accounting_date
+
+examples:
+  - name: accounting_date_summary
+    input:
+      accounting_date: "2026-05-27"
+    output:
+      summary_rows: 1
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.batch.idempotency
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_batch_schedule_window
+    - missing_batch_idempotency

@@ -1,0 +1,59 @@
+id: SDD-INVALID-TYPE-CONSTRAINT
+title: Invalid Type Constraint
+version: 1.0.0
+spec_type: api
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving type_constraint_mismatch detection for incompatible field types and constraints.
+
+scope:
+  included:
+    - Validate type-constraint consistency.
+  excluded:
+    - Runtime authorization.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: Field constraints must be compatible with their declared type.
+
+contracts:
+  endpoint:
+    method: POST
+    path: /v1/items
+    request:
+      required_fields:
+        - name
+        - count
+      fields:
+        name:
+          type: string
+          minimum: 1
+        count:
+          type: integer
+          min_length: 1
+    responses:
+      "201":
+        description: Item created.
+      "400":
+        description: Invalid request.
+
+dependencies:
+  - name: item-database
+    type: database
+    status: approved
+
+edge_cases:
+  - empty_name
+
+examples:
+  - name: valid_item
+    request:
+      name: Widget
+      count: 5
+    expected_status_code: 201
+
+gate_policy:
+  blocking:
+    - type_constraint_mismatch

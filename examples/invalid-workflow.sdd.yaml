@@ -1,0 +1,60 @@
+id: SDD-INVALID-WORKFLOW
+title: Invalid Payment Workflow
+version: 1.0.0
+spec_type: workflow
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic workflow structure failures.
+
+scope:
+  included:
+    - Route high-risk payments.
+  excluded:
+    - Fraud model scoring.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The workflow must define deterministic orchestration.
+
+contracts:
+  workflow:
+    steps: []
+    states: []
+    transitions: []
+
+dependencies:
+  - name: reviewer-portal
+    type: internal_app
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: review_payment
+    steps:
+      - receive_high_risk_payment
+
+nfrs:
+  timeout_ms: 86400000
+
+edge_cases:
+  - reviewer_timeout
+
+examples:
+  - name: unresolved_payment
+    initial_state: pending_review
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.workflow
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_workflow_steps
+    - missing_workflow_states
+    - missing_workflow_transitions
+    - missing_workflow_known_failures
+    - missing_workflow_completion_criteria

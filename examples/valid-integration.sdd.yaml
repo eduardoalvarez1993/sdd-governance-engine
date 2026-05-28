@@ -1,0 +1,82 @@
+id: SDD-PAYMENT-LEDGER-INTEGRATION
+title: Payment Ledger Integration
+version: 1.0.0
+spec_type: integration
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Send approved payments from the payment API to the ledger API.
+
+scope:
+  included:
+    - Send approved payment records to ledger.
+  excluded:
+    - Ledger reconciliation.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The integration must retry temporary ledger failures.
+
+contracts:
+  integration:
+    source_system: payment-api
+    target_system: ledger-api
+    io_contract:
+      input:
+        payment_id:
+          type: string
+        amount:
+          type: integer
+      output:
+        ledger_entry_id:
+          type: string
+    retry_strategy:
+      max_attempts: 3
+      backoff_ms: 500
+      retry_on:
+        - timeout
+        - temporary_unavailable
+    timeout:
+      ms: 2000
+    errors:
+      timeout: retry
+      validation_error: block
+
+dependencies:
+  - name: ledger-api
+    type: internal_api
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: post_to_ledger
+    steps:
+      - build_payload
+      - call_ledger
+      - persist_result
+
+nfrs:
+  timeout_ms: 2000
+
+edge_cases:
+  - ledger_timeout
+
+examples:
+  - name: approved_payment_to_ledger
+    input:
+      payment_id: PAY-123
+      amount: 1000
+    output:
+      ledger_entry_id: LED-123
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.integration.retry_strategy
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_integration_source_system
+    - missing_integration_target_system

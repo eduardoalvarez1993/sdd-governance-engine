@@ -1,0 +1,62 @@
+id: SDD-REAL-INFRA-NO-ROLLBACK
+title: Production Redis Resize
+version: 1.0.0
+spec_type: infra
+validation_profile: standard
+owner: platform-infra
+status: review
+summary: Resize the production Redis cluster used by customer sessions.
+
+scope:
+  included:
+    - Increase Redis memory and connection capacity.
+  excluded:
+    - Application code changes.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The infra change must preserve security and rollback behavior.
+
+contracts:
+  infra:
+    target_resource: customer-session-redis
+    environment: production
+    security:
+      encryption: required
+      private_network: required
+    capacity: {}
+
+dependencies:
+  - name: cloud-account
+    type: cloud
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: resize_redis
+    steps:
+      - snapshot_cluster
+      - apply_resize
+      - validate_connections
+
+nfrs:
+  timeout_ms: 1800000
+
+edge_cases:
+  - resize_failed
+
+examples:
+  - name: resize_capacity
+    resource: customer-session-redis
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.infra
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_infra_capacity
+    - missing_infra_rollback

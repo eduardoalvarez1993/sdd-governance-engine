@@ -1,0 +1,21 @@
+profile: lightweight
+thresholds:
+  quality_score: 60
+  confidence_score: 60
+blocking_rules:
+  - missing_required_field
+  - invalid_spec_type
+  - invalid_validation_profile
+  - placeholder_detected
+required_sections:
+  - id
+  - title
+  - version
+  - spec_type
+  - validation_profile
+  - owner
+  - status
+  - summary
+  - scope
+  - requirements
+

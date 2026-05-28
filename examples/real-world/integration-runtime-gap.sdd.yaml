@@ -1,0 +1,69 @@
+id: SDD-REAL-INTEGRATION-RUNTIME
+title: CRM to Billing Customer Sync
+version: 1.0.0
+spec_type: integration
+validation_profile: standard
+owner: customer-platform
+status: review
+summary: Sync customer updates from CRM to billing after profile changes.
+
+scope:
+  included:
+    - Send customer updates from CRM to billing.
+  excluded:
+    - Billing invoice recalculation.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The integration must define retry and timeout behavior.
+
+contracts:
+  integration:
+    source_system: crm
+    target_system: billing
+    io_contract:
+      input:
+        customer_id:
+          type: string
+      output:
+        sync_status:
+          type: string
+
+dependencies:
+  - name: billing-api
+    type: internal_api
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: sync_customer_to_billing
+    steps:
+      - build_payload
+      - call_billing
+      - persist_sync_status
+
+nfrs:
+  timeout_ms: 3000
+
+edge_cases:
+  - billing_unavailable
+
+examples:
+  - name: sync_ok
+    input:
+      customer_id: CUS-123
+    output:
+      sync_status: SYNCED
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.integration
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_integration_retry_strategy
+    - missing_integration_timeout
+    - missing_integration_error_handling

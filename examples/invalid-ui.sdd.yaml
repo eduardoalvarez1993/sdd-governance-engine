@@ -1,0 +1,62 @@
+id: SDD-INVALID-UI
+title: Invalid Payment UI
+version: 1.0.0
+spec_type: ui
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic UI structure failures.
+
+scope:
+  included:
+    - Render a payment form.
+  excluded:
+    - API behavior.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The UI must define deterministic user-facing behavior.
+
+contracts:
+  ui:
+    visual_states: []
+    user_events: []
+    error_states: {}
+
+dependencies:
+  - name: payment-api
+    type: internal_api
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: payment_form
+    steps:
+      - render_form
+
+nfrs:
+  timeout_ms: 3000
+
+edge_cases:
+  - invalid_amount
+
+examples:
+  - name: invalid_amount_message
+    input:
+      amount: 0
+    expected_state: validation_error
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.ui
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_ui_target
+    - missing_ui_visual_states
+    - missing_ui_user_events
+    - missing_ui_error_states
+    - missing_ui_responsive_behavior

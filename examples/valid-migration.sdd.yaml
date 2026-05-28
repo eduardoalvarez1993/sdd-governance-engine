@@ -1,0 +1,80 @@
+id: SDD-PAYMENT-MIGRATION
+title: Payment Status Backfill Migration
+version: 1.0.0
+spec_type: migration
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Backfill missing payment status values with a deterministic default.
+
+scope:
+  included:
+    - Update payments with null status to PAYMENT_PENDING.
+  excluded:
+    - Changing approved or declined payments.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The migration must update only payments with null status.
+
+contracts:
+  migration:
+    rollback_plan:
+      - Restore the status values from the pre-migration backup table.
+    data_impact:
+      tables:
+        - payments
+      fields:
+        - status
+    compatibility:
+      application_versions:
+        - payment-api 1.x
+      rule: Existing readers must accept PAYMENT_PENDING before execution.
+    execution_strategy:
+      mode: online
+      batch_size: 500
+      lock_timeout_ms: 1000
+    post_validation:
+      - Count payments where status is null.
+      - Count payments updated by migration_run_id.
+
+dependencies:
+  - name: payment-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: backfill_payment_status
+    steps:
+      - create_backup
+      - update_null_statuses
+      - run_post_validation
+
+nfrs:
+  timeout_ms: 30000
+
+edge_cases:
+  - backup_table_creation_failed
+
+examples:
+  - name: null_status_payment
+    before:
+      payment_id: PAY-123
+      status: null
+    after:
+      payment_id: PAY-123
+      status: PAYMENT_PENDING
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.migration.data_impact
+      - contracts.migration.execution_strategy
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_migration_rollback_plan
+    - missing_migration_data_impact

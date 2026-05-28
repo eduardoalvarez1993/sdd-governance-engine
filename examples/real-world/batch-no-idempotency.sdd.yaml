@@ -1,0 +1,66 @@
+id: SDD-REAL-BATCH-NO-IDEMPOTENCY
+title: Monthly Invoice Export Batch
+version: 1.0.0
+spec_type: batch
+validation_profile: standard
+owner: billing-platform
+status: review
+summary: Export monthly invoice data for finance reconciliation.
+
+scope:
+  included:
+    - Export invoices for a closed accounting month.
+  excluded:
+    - Finance approval.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The batch must support safe reruns for one accounting month.
+
+contracts:
+  batch:
+    schedule_window: first business day 02:00-04:00 UTC
+    input:
+      source_table: invoices
+      filter: accounting_month = requested_month
+    output:
+      file: invoice_export.csv
+
+dependencies:
+  - name: billing-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: export_invoices
+    steps:
+      - select_invoices
+      - write_export_file
+      - publish_completion_event
+
+nfrs:
+  timeout_ms: 7200000
+
+edge_cases:
+  - empty_month
+
+examples:
+  - name: export_closed_month
+    input:
+      accounting_month: "2026-04"
+    output:
+      file: invoice_export.csv
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.batch
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_batch_idempotency
+    - missing_batch_reprocessing
+    - missing_batch_failure_handling

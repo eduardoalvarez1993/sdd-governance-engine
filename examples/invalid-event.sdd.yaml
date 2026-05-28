@@ -1,0 +1,61 @@
+id: SDD-INVALID-EVENT
+title: Invalid Payment Event
+version: 1.0.0
+spec_type: event
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic event structure failures.
+
+scope:
+  included:
+    - Publish a payment event.
+  excluded:
+    - Consumer processing.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The event must define a deterministic contract.
+
+contracts:
+  event:
+    producer: ""
+    consumers: []
+    payload: {}
+
+dependencies:
+  - name: kafka-cluster
+    type: broker
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: publish_payment_event
+    steps:
+      - publish_event
+
+nfrs:
+  timeout_ms: 1000
+
+edge_cases:
+  - broker_unavailable
+
+examples:
+  - name: payment_event
+    event:
+      payment_id: PAY-123
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.event
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_event_topic
+    - missing_event_payload
+    - missing_event_producer
+    - missing_event_consumers
+    - missing_event_versioning

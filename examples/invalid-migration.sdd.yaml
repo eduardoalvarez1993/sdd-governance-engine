@@ -1,0 +1,63 @@
+id: SDD-INVALID-MIGRATION
+title: Invalid Payment Migration
+version: 1.0.0
+spec_type: migration
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic migration structure failures.
+
+scope:
+  included:
+    - Change stored payment data.
+  excluded:
+    - Application release steps.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The migration must define operational controls.
+
+contracts:
+  migration:
+    rollback_plan: []
+    data_impact: {}
+    compatibility: ""
+
+dependencies:
+  - name: payment-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: update_payment_data
+    steps:
+      - update_rows
+
+nfrs:
+  timeout_ms: 30000
+
+edge_cases:
+  - partial_update
+
+examples:
+  - name: changed_payment
+    before:
+      payment_id: PAY-123
+    after:
+      payment_id: PAY-123
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.migration
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_migration_rollback_plan
+    - missing_migration_data_impact
+    - missing_migration_compatibility
+    - missing_migration_execution_strategy
+    - missing_migration_post_validation

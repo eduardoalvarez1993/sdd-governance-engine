@@ -1,0 +1,86 @@
+id: SDD-PAYMENT-WORKFLOW
+title: Payment Approval Workflow
+version: 1.0.0
+spec_type: workflow
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Orchestrate manual review for payments above the risk threshold.
+
+scope:
+  included:
+    - Route high-risk payments to manual review.
+  excluded:
+    - Fraud model scoring.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The workflow must end with approved, rejected or failed.
+
+contracts:
+  workflow:
+    steps:
+      - receive_high_risk_payment
+      - assign_reviewer
+      - capture_decision
+      - publish_result
+    states:
+      - pending_review
+      - approved
+      - rejected
+      - failed
+    transitions:
+      - from: pending_review
+        to: approved
+        on: approve
+      - from: pending_review
+        to: rejected
+        on: reject
+      - from: pending_review
+        to: failed
+        on: timeout
+    known_failures:
+      - reviewer_timeout
+      - result_publish_failed
+    completion_criteria:
+      - Payment review result is persisted.
+      - Result event is published.
+
+dependencies:
+  - name: reviewer-portal
+    type: internal_app
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: review_payment
+    steps:
+      - receive_high_risk_payment
+      - assign_reviewer
+      - capture_decision
+      - publish_result
+
+nfrs:
+  timeout_ms: 86400000
+
+edge_cases:
+  - reviewer_timeout
+
+examples:
+  - name: approved_payment
+    initial_state: pending_review
+    event: approve
+    final_state: approved
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.workflow.states
+      - contracts.workflow.transitions
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_workflow_steps
+    - missing_workflow_states

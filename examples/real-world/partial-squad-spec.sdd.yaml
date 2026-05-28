@@ -1,0 +1,63 @@
+id: SDD-REAL-PARTIAL-SQUAD-SPEC
+title: Partial Squad Spec
+version: 0.1.0
+spec_type: ui
+validation_profile: standard
+owner: growth-squad
+status: draft
+summary: Draft checkout banner behavior before product review.
+
+scope:
+  included:
+    - Render promotional checkout banner.
+  excluded:
+    - Discount calculation.
+
+requirements:
+  - id: RQ-001
+    priority: should
+    description: The banner must expose one primary action.
+
+contracts:
+  ui:
+    component: CheckoutPromoBanner
+    visual_states:
+      - visible
+      - hidden
+    user_events: []
+
+dependencies:
+  - name: checkout-web
+    type: frontend_app
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: show_checkout_banner
+    steps:
+      - load_checkout
+      - render_banner
+
+nfrs:
+  timeout_ms: 1000
+
+edge_cases:
+  - user_not_eligible
+
+examples:
+  - name: eligible_user
+    input:
+      eligible: true
+    expected_state: visible
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.ui.user_events
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_ui_user_events
+    - missing_ui_error_states
+    - missing_ui_responsive_behavior

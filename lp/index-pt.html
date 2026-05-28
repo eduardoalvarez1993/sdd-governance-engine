@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDD Engine — Validação Estruturada para Entrega de Software Moderno</title>
+  <meta name="description" content="Valide specs, rastreabilidade, dependências e consistência de entrega com regras de engenharia determinísticas — sem achismos de IA.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .nav-links a.active { color: var(--text); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     NAV
+════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-inner container">
+    <div class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7 1L12.5 4V10L7 13L1.5 10V4L7 1Z" stroke="#4e7ef8" stroke-width="1.2" fill="none"/>
+          <path d="M7 5L9.5 6.5V9.5L7 11L4.5 9.5V6.5L7 5Z" fill="#4e7ef8" opacity="0.5"/>
+        </svg>
+      </div>
+      <span class="logo-text">SDD Engine</span>
+      <span class="logo-badge">beta</span>
+    </div>
+
+    <nav class="nav-links">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#prontidao">Prontidão IA</a>
+      <a href="#integracoes">Integrações</a>
+      <a href="#filosofia">Filosofia</a>
+    </nav>
+
+    <div class="lang-switch">
+      <a href="index.html" class="lang-btn">EN</a>
+      <span class="lang-btn active">PT</span>
+    </div>
+
+    <div class="nav-cta">
+      <a href="#como-funciona" class="btn btn-ghost">Documentação</a>
+      <a href="#como-funciona" class="btn btn-primary">Explorar Engine</a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════
+     HERO
+════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid-lines"></div>
+
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- Left -->
+      <div class="hero-left">
+        <div class="hero-label">Entrega Orientada a Spec</div>
+
+        <h1 class="hero-title">
+          Validação estruturada<br>
+          <em>para entrega de</em><br>
+          software moderno.
+        </h1>
+
+        <p class="hero-sub">
+          Valide specs, rastreabilidade, dependências e consistência de entrega com
+          <strong>regras de engenharia determinísticas</strong> — sem achismos de IA.
+          O SDD Engine é um compilador de especificações com governança semântica.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#como-funciona" class="btn btn-primary btn-lg">Ver Arquitetura</a>
+          <a href="#como-funciona" class="btn btn-outline btn-lg">Explorar Fluxo de Validação</a>
+        </div>
+
+        <div class="hero-meta">
+          <div class="hero-meta-item">
+            <span>determinístico</span>
+          </div>
+          <div class="hero-meta-item">
+            · <span>orientado a spec</span>
+          </div>
+          <div class="hero-meta-item">
+            · <span>enterprise-ready</span>
+          </div>
+          <div class="hero-meta-item">
+            · <span>assistido por IA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: canvas validation graph -->
+      <div class="hero-right">
+        <div class="hero-canvas-wrap">
+          <canvas id="validation-graph"></canvas>
+          <div class="hero-canvas-overlay"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     STATS BAR
+════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stats-bar-inner container">
+    <div class="stat-item">
+      <div class="stat-value">11</div>
+      <div class="stat-label">Famílias de<br>validação</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item">
+      <div class="stat-value">8</div>
+      <div class="stat-label">Tipos de<br>spec</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item">
+      <div class="stat-value">4</div>
+      <div class="stat-label">Perfis de<br>governança</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">Decisões de gate<br>determinísticas</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat-item">
+      <div class="stat-value">CLI</div>
+      <div class="stat-label">+ JSON + MCP<br>+ CI/CD</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     PROBLEM
+════════════════════════════════════════ -->
+<section class="section problem" id="problema">
+  <div class="container">
+
+    <div class="problem-header fade-up">
+      <div class="section-label">O problema</div>
+      <h2 class="section-title">Entrega moderna é rápida.<br>Consistência é a parte difícil.</h2>
+      <p class="section-sub">
+        Specs divergem da implementação. Requisitos conflitam. Dependências são invisíveis
+        até quebrarem em produção. O SDD Engine impõe governança estrutural antes de qualquer linha de código.
+      </p>
+    </div>
+
+    <div class="problem-grid fade-up">
+      <!-- Without -->
+      <div class="problem-col">
+        <div class="problem-col-label">
+          <span class="dot"></span>
+          Sem SDD Engine
+        </div>
+        <ul class="problem-list">
+          <li>Specs escritas em linguagem natural, interpretadas de formas diferentes por cada engenheiro</li>
+          <li>Requisitos conflitantes descobertos durante QA ou em produção</li>
+          <li>Dependências não declaradas quebrando times downstream silenciosamente</li>
+          <li>Contratos ambíguos gerando implementações divergentes</li>
+          <li>APIs inconsistentes entre microsserviços sem nenhuma imposição</li>
+          <li>Regras de negócio quebradas impossíveis de rastrear até os requisitos</li>
+          <li>Ciclos intermináveis de QA manual para capturar o que máquinas poderiam ter detectado antes</li>
+          <li>Contexto perdido entre planejamento e implementação</li>
+          <li>Codegen de IA produzindo código plausível mas estruturalmente incorreto</li>
+        </ul>
+      </div>
+
+      <!-- With -->
+      <div class="problem-col">
+        <div class="problem-col-label">
+          <span class="dot"></span>
+          Com SDD Engine
+        </div>
+        <ul class="problem-list">
+          <li>Contrato de spec estruturado validado antes da implementação começar</li>
+          <li>Cross-validation sinaliza requisitos conflitantes automaticamente</li>
+          <li>Grafo de dependências construído a partir da spec — toda dependência declarada e versionada</li>
+          <li>Findings determinísticos com códigos estáveis, severidade e evidência</li>
+          <li>Imposição de regras em todos os tipos de spec: api, event, infra, batch, ui, workflow</li>
+          <li>Matriz de rastreabilidade garante que cada requisito mapeie para um artefato verificável</li>
+          <li>Gate policy bloqueia a entrega até que a consistência estrutural seja comprovada</li>
+          <li>Trilha de auditoria de cada decisão para compliance e governança</li>
+          <li>codegen_readiness_score indica exatamente o que é seguro para automação</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     HOW IT WORKS (Pipeline)
+════════════════════════════════════════ -->
+<section class="section pipeline" id="como-funciona">
+  <div class="container">
+
+    <div class="pipeline-header fade-up">
+      <div class="section-label">Como funciona</div>
+      <h2 class="section-title">Da spec à decisão de gate.<br>Cada passo rastreável.</h2>
+      <p class="section-sub">
+        O SDD Engine processa uma especificação estruturada por um pipeline de validação determinístico.
+        Cada estágio produz findings auditáveis com códigos estáveis, níveis de severidade e scores de confiança.
+      </p>
+    </div>
+
+    <div class="pipeline-steps">
+
+      <!-- Step 1: Ingestão -->
+      <div class="pipeline-step">
+        <div class="pipeline-step-meta">
+          <span class="step-number">PASSO 01</span>
+          <h3 class="step-name">Ingestão da Spec</h3>
+          <p class="step-desc">
+            Aceita YAML, JSON ou Markdown estruturado. Faz o parse para uma
+            Representação Intermediária normalizada com identificadores de nó estáveis.
+          </p>
+        </div>
+        <div class="pipeline-step-code">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-lang">payment-api.sdd.yaml</span>
+              <div class="code-block-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="tok-key">id</span><span class="tok-op">:</span> <span class="tok-str">SDD-PAYMENT-API</span>
+<span class="tok-key">title</span><span class="tok-op">:</span> <span class="tok-str">Create Payment API</span>
+<span class="tok-key">version</span><span class="tok-op">:</span> <span class="tok-str">1.0.0</span>
+<span class="tok-key">spec_type</span><span class="tok-op">:</span> <span class="tok-str">api</span>
+<span class="tok-key">validation_profile</span><span class="tok-op">:</span> <span class="tok-str">strict</span>
+<span class="tok-key">owner</span><span class="tok-op">:</span> <span class="tok-str">payments-platform</span>
+<span class="tok-key">status</span><span class="tok-op">:</span> <span class="tok-str">review</span>
+<span class="tok-key">summary</span><span class="tok-op">:</span> <span class="tok-str">Registrar pagamento via cartão e retornar resultado determinístico.</span>
+
+<span class="tok-key">requirements</span><span class="tok-op">:</span>
+  <span class="tok-op">-</span> <span class="tok-key">id</span><span class="tok-op">:</span> <span class="tok-str">RQ-001</span>
+    <span class="tok-key">priority</span><span class="tok-op">:</span> <span class="tok-str">must</span>
+    <span class="tok-key">description</span><span class="tok-op">:</span> <span class="tok-str">A API deve rejeitar requests sem customer_id, amount ou card_token.</span></code></pre>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+      </div>
+
+      <!-- Step 2: Normalização -->
+      <div class="pipeline-step">
+        <div class="pipeline-step-meta">
+          <span class="step-number">PASSO 02</span>
+          <h3 class="step-name">Normalização</h3>
+          <p class="step-desc">
+            Constrói schemas, resolve o grafo de dependências, ativa o catálogo de regras
+            para o <code>validation_profile</code> declarado. O perfil determina
+            quais regras são impostas e com qual threshold.
+          </p>
+        </div>
+        <div class="pipeline-step-code">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-lang">IR normalizado · interno</span>
+              <div class="code-block-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="tok-cmt"># Perfil resolvido: strict</span>
+<span class="tok-cmt"># Regras ativas: 47 de 89</span>
+<span class="tok-cmt"># Thresholds: quality ≥ 85 · confidence ≥ 85</span>
+
+<span class="tok-key">dependency_graph</span><span class="tok-op">:</span>
+  <span class="tok-op">-</span> <span class="tok-key">name</span><span class="tok-op">:</span> <span class="tok-str">acquirer-gateway</span>
+    <span class="tok-key">type</span><span class="tok-op">:</span> <span class="tok-str">external_api</span>
+    <span class="tok-key">status</span><span class="tok-op">:</span> <span class="tok-ok">approved</span>
+    <span class="tok-key">min_version</span><span class="tok-op">:</span> <span class="tok-str">v2</span>
+  <span class="tok-op">-</span> <span class="tok-key">name</span><span class="tok-op">:</span> <span class="tok-str">payment-database</span>
+    <span class="tok-key">type</span><span class="tok-op">:</span> <span class="tok-str">database</span>
+    <span class="tok-key">status</span><span class="tok-op">:</span> <span class="tok-ok">approved</span>
+
+<span class="tok-key">traceability_matrix</span><span class="tok-op">:</span>
+  <span class="tok-str">RQ-001</span> <span class="tok-op">→</span> contracts.endpoint.request.required_fields
+  <span class="tok-str">RQ-002</span> <span class="tok-op">→</span> contracts.endpoint.idempotency
+  <span class="tok-str">RQ-003</span> <span class="tok-op">→</span> contracts.endpoint.responses.201.body_status</code></pre>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+      </div>
+
+      <!-- Step 3: Cross Validation -->
+      <div class="pipeline-step">
+        <div class="pipeline-step-meta">
+          <span class="step-number">PASSO 03</span>
+          <h3 class="step-name">Cross-Validation</h3>
+          <p class="step-desc">
+            Valida consistência entre seções: requisitos vs contratos, exemplos vs schemas,
+            fluxos vs estados declarados, cobertura de rastreabilidade.
+            Detecta contradições semânticas, dependências desconhecidas, divergências de campo.
+          </p>
+        </div>
+        <div class="pipeline-step-code">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-lang">cross-validation · findings</span>
+              <div class="code-block-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="tok-err">✗ CROSS-001</span> <span class="tok-cmt">· HIGH · determinístico</span>
+  <span class="tok-label">rule</span><span class="tok-op">:</span> required_field_not_in_schema
+  <span class="tok-label">evidência</span><span class="tok-op">:</span> contracts.request.required_fields[<span class="tok-str">"customer_id"</span>]
+             <span class="tok-op">→</span> campo declarado obrigatório mas ausente em schema.fields
+  <span class="tok-label">bloqueante</span><span class="tok-op">:</span> <span class="tok-err">true</span>
+
+<span class="tok-warn">⚠ AMBIG-003</span> <span class="tok-cmt">· MEDIUM · determinístico</span>
+  <span class="tok-label">rule</span><span class="tok-op">:</span> ambiguous_contract_behavior
+  <span class="tok-label">evidência</span><span class="tok-op">:</span> contracts.responses[<span class="tok-str">"502"</span>].description
+             <span class="tok-op">→</span> <span class="tok-str">"Acquirer unavailable"</span> sem semântica de retry
+  <span class="tok-label">bloqueante</span><span class="tok-op">:</span> <span class="tok-warn">false</span>
+
+<span class="tok-ok">✓ TRACE-CHECK</span> <span class="tok-cmt">· todos os requisitos rastreados</span>
+  <span class="tok-label">cobertura</span><span class="tok-op">:</span> <span class="tok-ok">3/3</span> requisitos → artefatos</code></pre>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+      </div>
+
+      <!-- Step 4: Findings Determinísticos -->
+      <div class="pipeline-step">
+        <div class="pipeline-step-meta">
+          <span class="step-number">PASSO 04</span>
+          <h3 class="step-name">Findings Determinísticos</h3>
+          <p class="step-desc">
+            Todo finding tem código estável, severidade, ponteiro de evidência e
+            classificação de confiança. Findings são machine-readable e
+            compatíveis com CI via saída SARIF.
+          </p>
+        </div>
+        <div class="pipeline-step-code">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-lang">finding.schema.json</span>
+              <div class="code-block-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code>{
+  <span class="tok-key">"finding_id"</span><span class="tok-op">:</span> <span class="tok-str">"CROSS-001"</span>,
+  <span class="tok-key">"rule"</span><span class="tok-op">:</span> <span class="tok-str">"required_field_not_in_schema"</span>,
+  <span class="tok-key">"severity"</span><span class="tok-op">:</span> <span class="tok-err">"HIGH"</span>,
+  <span class="tok-key">"confidence"</span><span class="tok-op">:</span> <span class="tok-str">"deterministic"</span>,
+  <span class="tok-key">"area"</span><span class="tok-op">:</span> <span class="tok-str">"structure"</span>,
+  <span class="tok-key">"blocking"</span><span class="tok-op">:</span> <span class="tok-err">true</span>,
+  <span class="tok-key">"evidence"</span><span class="tok-op">:</span> {
+    <span class="tok-key">"path"</span><span class="tok-op">:</span> <span class="tok-str">"contracts.endpoint.request.required_fields[0]"</span>,
+    <span class="tok-key">"value"</span><span class="tok-op">:</span> <span class="tok-str">"customer_id"</span>,
+    <span class="tok-key">"context"</span><span class="tok-op">:</span> <span class="tok-str">"campo obrigatório ausente em schema.fields"</span>
+  },
+  <span class="tok-key">"penalty_points"</span><span class="tok-op">:</span> <span class="tok-num">-5</span>,
+  <span class="tok-key">"impact_points"</span><span class="tok-op">:</span> <span class="tok-num">-2</span>
+}</code></pre>
+          </div>
+        </div>
+        <div class="step-connector"></div>
+      </div>
+
+      <!-- Step 5: Gate + AI Repair -->
+      <div class="pipeline-step">
+        <div class="pipeline-step-meta">
+          <span class="step-number">PASSO 05</span>
+          <h3 class="step-name">Decisão de Gate &amp; Reparo com IA</h3>
+          <p class="step-desc">
+            A gate policy avalia todos os findings. Se há findings bloqueantes
+            ou score abaixo do threshold: BLOCKED. A Camada de Reparo com IA
+            sugere patches concretos — nunca decide o gate.
+          </p>
+        </div>
+        <div class="pipeline-step-code">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-block-lang">gate-decision + sugestão de reparo</span>
+              <div class="code-block-dots"><span></span><span></span><span></span></div>
+            </div>
+            <pre><code><span class="tok-cmt">─── Avaliação da Gate Policy ────────────────</span>
+<span class="tok-key">findings_bloqueantes</span><span class="tok-op">:</span>  <span class="tok-err">1</span>
+<span class="tok-key">quality_score</span><span class="tok-op">:</span>        <span class="tok-num">78</span> <span class="tok-cmt">(threshold: 85)</span>
+<span class="tok-key">"gate"</span><span class="tok-op">:</span>               <span class="tok-err">"BLOCKED"</span>
+<span class="tok-key">confidence.deterministic</span><span class="tok-op">:</span> <span class="tok-num">88</span>
+
+<span class="tok-cmt">─── Sugestão de Reparo (IA) ─────────────────</span>
+<span class="tok-label">finding</span><span class="tok-op">:</span> CROSS-001
+<span class="tok-label">sugestão</span><span class="tok-op">:</span>
+  Adicione <span class="tok-str">"customer_id"</span> em <span class="tok-key">contracts.endpoint.request.schema.fields</span><span class="tok-op">:</span>
+    <span class="tok-key">customer_id</span><span class="tok-op">:</span>
+      <span class="tok-key">type</span><span class="tok-op">:</span> <span class="tok-str">string</span>
+      <span class="tok-key">min_length</span><span class="tok-op">:</span> <span class="tok-num">1</span>
+<span class="tok-label">confidence</span><span class="tok-op">:</span> <span class="tok-ok">high</span>  <span class="tok-cmt"># A IA asssiste — o engine decide.</span></code></pre>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /steps -->
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     PHILOSOPHY
+════════════════════════════════════════ -->
+<section class="section philosophy" id="filosofia">
+  <div class="container">
+    <div class="philosophy-inner">
+
+      <div class="philosophy-left fade-up">
+        <div class="section-label">Filosofia</div>
+        <h2 class="section-title">
+          A IA deve assistir a validação.<br>
+          <em>Não substituir o julgamento de engenharia.</em>
+        </h2>
+
+        <div class="philosophy-principles">
+          <div class="principle">
+            <div class="principle-icon">01</div>
+            <div class="principle-body">
+              <h4>Determinismo em primeiro lugar</h4>
+              <p>Toda decisão de gate é produzida por regras determinísticas com evidência completa. Sem suposições probabilísticas. Uma spec satisfaz a regra ou não satisfaz.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-icon">02</div>
+            <div class="principle-body">
+              <h4>A IA assiste, as regras governam</h4>
+              <p>LLMs explicam findings, sugerem reparos e analisam ambiguidade. Mas a decisão de gate é sempre produzida pelo Rule Engine — nunca pelo modelo.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-icon">03</div>
+            <div class="principle-body">
+              <h4>Rastreabilidade como cidadã de primeira classe</h4>
+              <p>Todo requisito deve mapear para um artefato verificável. Lacunas de rastreabilidade são findings, não sugestões. Compliance enterprise exige cobertura comprovável.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-icon">04</div>
+            <div class="principle-body">
+              <h4>Extensível por domínio</h4>
+              <p>Catálogos de regras são criados por domínio. Perfis ajustam o rigor sem mudar a semântica das regras. O engine escala de discovery MVP até compliance enterprise.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="philosophy-right fade-up">
+        <div class="phi-card">
+          <div class="phi-card-label">Famílias de validação</div>
+          <div class="phi-card-title">O que o engine verifica</div>
+          <div class="phi-card-body">
+            Estrutura e completude · Detecção de placeholders · Análise de ambiguidade ·
+            Determinismo e previsibilidade · Validação de dependências · Cross-validation ·
+            Imposição de NFRs · Cobertura de rastreabilidade · Versionamento e breaking changes ·
+            Consistência semântica · Política de governança
+          </div>
+        </div>
+
+        <div class="phi-divider">vs</div>
+
+        <div class="phi-card">
+          <div class="phi-card-label">Camada de Assistência com IA</div>
+          <div class="phi-card-title">O que o modelo faz</div>
+          <div class="phi-card-body">
+            Explica findings em linguagem simples · Sugere patches concretos na spec ·
+            Gera diffs propostos · Avalia ambiguidade em linguagem natural com mais contexto ·
+            Prepara prompts especializados para sub-agentes.
+            <br><br>
+            O modelo nunca aprova nem bloqueia. Nunca sobrescreve uma regra.
+          </div>
+        </div>
+
+        <div class="phi-card" style="border-color: rgba(78,126,248,0.2); background: var(--accent-dim);">
+          <div class="phi-card-label" style="color: var(--accent);">Decisão de design</div>
+          <div class="phi-card-body" style="font-size: 13px; color: var(--text-2); font-family: var(--font-mono); line-height: 1.7;">
+            "O engine deve ser extensível por domínio<br>
+            &nbsp;sem virar um conjunto de ifs soltos."<br>
+            <span style="color: var(--text-3)">— architecture.md, decisão #6</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     ARCHITECTURE
+════════════════════════════════════════ -->
+<section class="section architecture" id="arquitetura">
+  <div class="container">
+
+    <div class="arch-header fade-up">
+      <div class="section-label">Arquitetura</div>
+      <h2 class="section-title">Um compilador de especificações<br>com governança semântica.</h2>
+      <p class="section-sub">
+        Cada camada tem uma responsabilidade única. Validators produzem findings.
+        Eles não decidem aprovação. O Governance Engine detém essa autoridade.
+      </p>
+    </div>
+
+    <!-- Pipeline flow -->
+    <div class="arch-flow fade-up">
+      <div class="arch-pipeline">
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box highlight">Entrada da Spec</div>
+          <div class="arch-pipe-num">yaml · json · md</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box">Parser</div>
+          <div class="arch-pipe-num">yaml · json · ast</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box">Normalizador</div>
+          <div class="arch-pipe-num">build IR</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box highlight">Rule Engine</div>
+          <div class="arch-pipe-num">47+ regras</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box">Cross Validator</div>
+          <div class="arch-pipe-num">grafo · rastreab.</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box">Pipeline de Findings</div>
+          <div class="arch-pipe-num">códigos · severidade</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box">Camada de Reparo IA</div>
+          <div class="arch-pipe-num">sugestões</div>
+        </div>
+        <div class="arch-pipe-arrow"></div>
+
+        <div class="arch-pipe-node">
+          <div class="arch-pipe-box output">Decisão de Gate</div>
+          <div class="arch-pipe-num">aprovado · bloqueado</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Component grid -->
+    <div class="arch-diagram fade-up" style="margin-top: 48px;">
+
+      <div class="arch-col">
+        <div class="arch-col-label">Core &amp; Modelos</div>
+        <div class="arch-node accent">
+          <div class="arch-node-name">SpecDocument</div>
+          <div class="arch-node-desc">Entidade raiz para todos os tipos de spec</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">Finding</div>
+          <div class="arch-node-desc">Código estável · severidade · evidência</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">GateDecision</div>
+          <div class="arch-node-desc">APPROVED · APPROVED_WITH_WARNINGS · BLOCKED</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">ConfidenceScore</div>
+          <div class="arch-node-desc">determinístico · semântico · implementação · automação</div>
+        </div>
+      </div>
+
+      <div class="arch-col">
+        <div class="arch-col-label">Camada de Validação</div>
+        <div class="arch-node accent">
+          <div class="arch-node-name">StructureValidator</div>
+          <div class="arch-node-desc">Campos obrigatórios · seções · completude</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">AmbiguityValidator</div>
+          <div class="arch-node-desc">Linguagem vaga · comportamento aberto · exemplos ausentes</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">CrossValidator</div>
+          <div class="arch-node-desc">Consistência schema ↔ contrato ↔ exemplos</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">TraceabilityValidator</div>
+          <div class="arch-node-desc">Lacunas de cobertura requisito → artefato</div>
+        </div>
+      </div>
+
+      <div class="arch-col">
+        <div class="arch-col-label">Governança &amp; Saída</div>
+        <div class="arch-node accent">
+          <div class="arch-node-name">GatePolicy</div>
+          <div class="arch-node-desc">Resolve perfil · avalia regras bloqueantes · decisão final</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">ScoringEngine</div>
+          <div class="arch-node-desc">quality_score · codegen_readiness · modelo de confiança</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">AuditTrail</div>
+          <div class="arch-node-desc">Log imutável de decisões para compliance</div>
+        </div>
+        <div class="arch-node">
+          <div class="arch-node-name">MCP Server</div>
+          <div class="arch-node-desc">validate_spec · suggest_repairs · check_traceability</div>
+        </div>
+      </div>
+
+    </div><!-- /arch-diagram -->
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     AI READINESS
+════════════════════════════════════════ -->
+<section class="section readiness" id="prontidao">
+  <div class="container">
+    <div class="readiness-inner">
+
+      <div class="readiness-scores fade-up">
+        <div class="section-label">Scores de Prontidão para IA</div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">quality_score</span>
+            <span class="score-val">82 / 100</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill blue" data-width="82%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">Saúde estrutural e semântica geral</div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">codegen_readiness_score</span>
+            <span class="score-val">74 / 100</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill yellow" data-width="74%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">Seguro para codegen com IA? 1 finding bloqueante.</div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">deterministic_confidence</span>
+            <span class="score-val">88 / 100</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill green" data-width="88%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">Risco de duas implementações divergirem</div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">traceability_coverage</span>
+            <span class="score-val">100%</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill green" data-width="100%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">3/3 requisitos mapeados para artefatos verificáveis</div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">implementation_confidence</span>
+            <span class="score-val">80 / 100</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill blue" data-width="80%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">Um time implementaria sem perguntas abertas?</div>
+        </div>
+
+        <div class="score-row">
+          <div class="score-header">
+            <span class="score-name">semantic_confidence</span>
+            <span class="score-val">84 / 100</span>
+          </div>
+          <div class="score-bar">
+            <div class="score-fill blue" data-width="84%" style="width:0"></div>
+          </div>
+          <div class="score-annotation">As regras são logicamente coerentes?</div>
+        </div>
+
+      </div><!-- /scores -->
+
+      <div class="readiness-right fade-up">
+        <div class="section-label">Resultado do gate</div>
+        <h2 class="section-title">Scores são explicações.<br>O gate é uma decisão.</h2>
+        <p class="section-sub">
+          Todo score é decomponível. Você pode ver exatamente quais findings
+          causaram desconto de pontos, em qual área, com qual severidade.
+          Nada é caixa-preta.
+        </p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 24px;">
+          <div class="gate-badge approved">
+            <span class="gate-dot"></span>
+            APPROVED
+          </div>
+          <div class="gate-badge warning">
+            <span class="gate-dot"></span>
+            APPROVED_WITH_WARNINGS
+          </div>
+          <div class="gate-badge blocked">
+            <span class="gate-dot"></span>
+            BLOCKED
+          </div>
+        </div>
+
+        <p style="font-size:13px; color: var(--text-3); margin-bottom: 24px;">
+          BLOCKED dispara quando qualquer finding é classificado como bloqueante,
+          qualquer severidade CRITICAL está presente, ou os scores de quality / confidence
+          ficam abaixo do threshold do perfil declarado.
+        </p>
+
+        <div class="section-label" style="margin-bottom: 8px;">Perfis de governança</div>
+        <div class="readiness-profiles">
+          <div class="profile-card">
+            <div class="profile-name">lightweight</div>
+            <div class="profile-threshold">quality ≥ 60 · confidence ≥ 60</div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-name">standard</div>
+            <div class="profile-threshold">quality ≥ 75 · confidence ≥ 75</div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-name">strict</div>
+            <div class="profile-threshold">quality ≥ 85 · confidence ≥ 85</div>
+          </div>
+          <div class="profile-card">
+            <div class="profile-name">enterprise</div>
+            <div class="profile-threshold">quality ≥ 90 · confidence ≥ 90</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     INTEGRATIONS
+════════════════════════════════════════ -->
+<section class="section integrations" id="integracoes">
+  <div class="container">
+
+    <div class="integrations-header fade-up">
+      <div class="section-label">Ecossistema de runtime</div>
+      <h2 class="section-title">Integra ao seu pipeline de entrega.</h2>
+      <p class="section-sub">
+        O SDD Engine expõe uma CLI para uso local, uma JSON API para integrações,
+        e um servidor MCP para IDEs e agentes de IA.
+        A decisão de governança é sempre produzida pelo engine.
+      </p>
+    </div>
+
+    <div class="integrations-map fade-up">
+
+      <!-- Left: Fontes de spec -->
+      <div class="int-col">
+        <div class="int-col-title">Fontes de spec</div>
+        <div class="int-items">
+          <div class="int-item">
+            <div class="int-icon">📄</div>
+            OpenAPI / YAML
+          </div>
+          <div class="int-item">
+            <div class="int-icon">📋</div>
+            Confluence / Notion
+          </div>
+          <div class="int-item">
+            <div class="int-icon">🎫</div>
+            Issues Jira
+          </div>
+          <div class="int-item">
+            <div class="int-icon">🎨</div>
+            Figma (specs de UI)
+          </div>
+          <div class="int-item">
+            <div class="int-icon">📁</div>
+            Arquivos Markdown
+          </div>
+          <div class="int-item">
+            <div class="int-icon">🔧</div>
+            Schemas JSON
+          </div>
+        </div>
+      </div>
+
+      <div class="int-col-divider"></div>
+
+      <!-- Center: Engine -->
+      <div class="int-col int-engine">
+        <div class="int-engine-core">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M16 4L28 10V22L16 28L4 22V10L16 4Z" stroke="#4e7ef8" stroke-width="1.5" fill="rgba(78,126,248,0.1)"/>
+            <path d="M16 10L22 13V19L16 22L10 19V13L16 10Z" fill="#4e7ef8" opacity="0.4"/>
+            <circle cx="16" cy="16" r="2" fill="#4e7ef8"/>
+          </svg>
+        </div>
+        <div class="int-engine-label">SDD Engine<br>Núcleo de Governança</div>
+        <div class="int-engine-sub">
+          Rule Engine · Gate Policy<br>
+          Scoring · Camada de Reparo IA
+        </div>
+        <div style="display:flex; gap:6px; margin-top: 12px; flex-wrap: wrap; justify-content: center;">
+          <span style="font-family:var(--font-mono);font-size:10px;padding:3px 8px;border:1px solid var(--border);border-radius:3px;color:var(--text-3);">CLI</span>
+          <span style="font-family:var(--font-mono);font-size:10px;padding:3px 8px;border:1px solid var(--border);border-radius:3px;color:var(--text-3);">JSON API</span>
+          <span style="font-family:var(--font-mono);font-size:10px;padding:3px 8px;border:1px solid rgba(78,126,248,0.3);border-radius:3px;color:var(--accent);">MCP</span>
+        </div>
+      </div>
+
+      <div class="int-col-divider"></div>
+
+      <!-- Right: Destinos de entrega -->
+      <div class="int-col">
+        <div class="int-col-title">Destinos de entrega</div>
+        <div class="int-items">
+          <div class="int-item">
+            <div class="int-icon">🐙</div>
+            GitHub Actions
+          </div>
+          <div class="int-item">
+            <div class="int-icon">🦊</div>
+            GitLab CI
+          </div>
+          <div class="int-item">
+            <div class="int-icon">🧪</div>
+            Playwright / QA
+          </div>
+          <div class="int-item">
+            <div class="int-icon">✦</div>
+            Claude Code (MCP)
+          </div>
+          <div class="int-item">
+            <div class="int-icon">⌨️</div>
+            Cursor / VSCode
+          </div>
+          <div class="int-item">
+            <div class="int-icon">📊</div>
+            SARIF · Relatórios
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /integrations-map -->
+
+    <!-- MCP contract preview -->
+    <div class="fade-up" style="margin-top: 32px;">
+      <div class="code-block" style="max-width: 720px; margin: 0 auto;">
+        <div class="code-block-header">
+          <span class="code-block-lang">MCP · resposta de validate_spec</span>
+          <div class="code-block-dots"><span></span><span></span><span></span></div>
+        </div>
+        <pre><code>{
+  <span class="tok-key">"gate"</span><span class="tok-op">:</span>          <span class="tok-err">"BLOCKED"</span>,
+  <span class="tok-key">"quality_score"</span><span class="tok-op">:</span> <span class="tok-num">82</span>,
+  <span class="tok-key">"confidence"</span><span class="tok-op">:</span> {
+    <span class="tok-key">"deterministic_confidence"</span><span class="tok-op">:</span>  <span class="tok-num">88</span>,
+    <span class="tok-key">"semantic_confidence"</span><span class="tok-op">:</span>       <span class="tok-num">84</span>,
+    <span class="tok-key">"implementation_confidence"</span><span class="tok-op">:</span> <span class="tok-num">80</span>,
+    <span class="tok-key">"automation_confidence"</span><span class="tok-op">:</span>     <span class="tok-num">74</span>
+  },
+  <span class="tok-key">"findings"</span><span class="tok-op">:</span> [
+    { <span class="tok-key">"id"</span><span class="tok-op">:</span> <span class="tok-str">"CROSS-001"</span>, <span class="tok-key">"severity"</span><span class="tok-op">:</span> <span class="tok-err">"HIGH"</span>, <span class="tok-key">"blocking"</span><span class="tok-op">:</span> <span class="tok-err">true</span> },
+    { <span class="tok-key">"id"</span><span class="tok-op">:</span> <span class="tok-str">"AMBIG-003"</span>, <span class="tok-key">"severity"</span><span class="tok-op">:</span> <span class="tok-warn">"MEDIUM"</span>, <span class="tok-key">"blocking"</span><span class="tok-op">:</span> <span class="tok-warn">false</span> }
+  ]
+  <span class="tok-cmt">// Regra: o LLM explica ou sugere — o engine decide.</span>
+}</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     CLOSING
+════════════════════════════════════════ -->
+<section class="section closing" id="encerramento">
+  <div class="container">
+
+    <div class="fade-up">
+      <div class="section-label" style="display:inline-block; margin-bottom: 20px;">SDD Engine</div>
+    </div>
+
+    <h2 class="section-title fade-up">
+      Qualidade de entrega começa<br>antes do código.
+    </h2>
+
+    <p class="section-sub fade-up">
+      O SDD Engine valida estrutura, consistência e rastreabilidade
+      antes que os problemas cheguem à produção — e dá aos agentes de IA
+      o contexto estruturado de que precisam para gerar código seguro.
+    </p>
+
+    <div class="closing-actions fade-up">
+      <a href="#como-funciona" class="btn btn-primary btn-lg">Explorar o Engine</a>
+      <a href="#filosofia" class="btn btn-outline btn-lg">Ler Filosofia Técnica</a>
+    </div>
+
+    <div class="fade-up" style="margin-top: 56px; display: flex; justify-content: center;">
+      <div class="code-block" style="max-width: 480px; text-align: left;">
+        <div class="code-block-header">
+          <span class="code-block-lang">início rápido · CLI</span>
+          <div class="code-block-dots"><span></span><span></span><span></span></div>
+        </div>
+        <pre><code><span class="tok-cmt"># Validar uma spec</span>
+<span class="tok-ok">$</span> sdd validate payment-api.sdd.yaml
+
+<span class="tok-cmt"># Verificar scores de qualidade</span>
+<span class="tok-ok">$</span> sdd score payment-api.sdd.yaml --profile strict
+
+<span class="tok-cmt"># Obter sugestões de reparo com IA</span>
+<span class="tok-ok">$</span> sdd explain payment-api.sdd.yaml --fix</code></pre>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════
+     FOOTER
+════════════════════════════════════════ -->
+<footer class="footer">
+  <div class="footer-inner container">
+    <div class="footer-logo">
+      <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
+        <path d="M7 1L12.5 4V10L7 13L1.5 10V4L7 1Z" stroke="#3e3e50" stroke-width="1.2"/>
+        <path d="M7 5L9.5 6.5V9.5L7 11L4.5 9.5V6.5L7 5Z" fill="#3e3e50" opacity="0.5"/>
+      </svg>
+      SDD Engine
+    </div>
+    <div class="footer-links">
+      <a href="#como-funciona">Docs</a>
+      <a href="#arquitetura">Arquitetura</a>
+      <a href="#filosofia">Filosofia</a>
+      <a href="#integracoes">Integrações</a>
+    </div>
+    <div class="footer-copy">
+      Entrega Orientada a Spec · Governança guiada por engenharia
+    </div>
+  </div>
+</footer>
+
+
+<script src="script.js"></script>
+</body>
+</html>

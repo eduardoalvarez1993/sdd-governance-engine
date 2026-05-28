@@ -1,0 +1,67 @@
+id: SDD-REAL-WORKFLOW-GAP
+title: Refund Approval Workflow
+version: 1.0.0
+spec_type: workflow
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Coordinate refund approval between support, risk and payments.
+
+scope:
+  included:
+    - Approve or reject refund requests above the automatic threshold.
+  excluded:
+    - Card network reversal.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The workflow must have deterministic terminal states.
+
+contracts:
+  workflow:
+    steps:
+      - receive_refund_request
+      - assign_risk_reviewer
+      - capture_decision
+    states:
+      - pending_review
+      - approved
+      - rejected
+    transitions: []
+    known_failures: []
+
+dependencies:
+  - name: support-portal
+    type: internal_app
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: approve_refund
+    steps:
+      - receive_refund_request
+      - assign_risk_reviewer
+
+nfrs:
+  timeout_ms: 86400000
+
+edge_cases:
+  - reviewer_unavailable
+
+examples:
+  - name: rejected_refund
+    initial_state: pending_review
+    final_state: rejected
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.workflow.states
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_workflow_transitions
+    - missing_workflow_known_failures
+    - missing_workflow_completion_criteria

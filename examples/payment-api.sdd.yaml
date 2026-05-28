@@ -1,0 +1,153 @@
+id: SDD-PAYMENT-API
+title: Create Payment API
+version: 1.0.0
+spec_type: api
+validation_profile: strict
+owner: payments-platform
+status: review
+summary: Register a card payment request and return a deterministic processing result.
+
+scope:
+  included:
+    - Create a POST endpoint for card payment registration.
+    - Validate required input fields before calling external services.
+    - Return deterministic status codes for success and known failures.
+  excluded:
+    - Card tokenization.
+    - Chargeback handling.
+    - Refund flow.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The API must reject requests without customer_id, amount, currency or card_token.
+  - id: RQ-002
+    priority: must
+    description: The API must create exactly one payment record for each idempotency_key.
+  - id: RQ-003
+    priority: must
+    description: The API must return PAYMENT_APPROVED, PAYMENT_DECLINED or PAYMENT_PENDING.
+
+contracts:
+  endpoint:
+    method: POST
+    path: /v1/payments
+    idempotency:
+      header: Idempotency-Key
+      required: true
+      duplicate_behavior: return_original_response
+    request:
+      required_fields:
+        - customer_id
+        - amount
+        - currency
+        - card_token
+      fields:
+        customer_id:
+          type: string
+          min_length: 1
+        amount:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          enum:
+            - BRL
+        card_token:
+          type: string
+          min_length: 10
+    responses:
+      "201":
+        description: Payment record created.
+        body_status:
+          - PAYMENT_APPROVED
+          - PAYMENT_DECLINED
+          - PAYMENT_PENDING
+      "400":
+        description: Invalid request.
+      "409":
+        description: Idempotency conflict caused by same key with different payload.
+      "502":
+        description: Acquirer unavailable.
+
+dependencies:
+  - name: acquirer-gateway
+    type: external_api
+    status: approved
+    minimum_version: v2
+  - name: payment-database
+    type: database
+    status: approved
+    minimum_version: "2026-01"
+
+flows:
+  - id: FLOW-001
+    name: create_payment
+    steps:
+      - validate_request
+      - check_idempotency_key
+      - create_payment_record
+      - call_acquirer_gateway
+      - persist_final_status
+      - return_response
+
+nfrs:
+  timeout_ms: 3000
+  retry:
+    max_attempts: 2
+    retry_on:
+      - gateway_timeout
+      - temporary_unavailable
+  logs:
+    include_correlation_id: true
+    include_card_token: false
+  audit:
+    required: true
+    events:
+      - payment_requested
+      - payment_status_resolved
+
+edge_cases:
+  - idempotency_key_reused_same_payload
+  - idempotency_key_reused_different_payload
+  - acquirer_timeout
+  - invalid_currency
+  - amount_zero
+
+examples:
+  - name: valid_payment
+    request:
+      customer_id: CUS-123
+      amount: 1000
+      currency: BRL
+      card_token: tok_1234567890
+    expected_status_code: 201
+  - name: invalid_amount
+    request:
+      customer_id: CUS-123
+      amount: 0
+      currency: BRL
+      card_token: tok_1234567890
+    expected_status_code: 400
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.endpoint.request.required_fields
+      - contracts.endpoint.responses.400
+  RQ-002:
+    implemented_by:
+      - contracts.endpoint.idempotency
+      - flows.create_payment.check_idempotency_key
+  RQ-003:
+    implemented_by:
+      - contracts.endpoint.responses.201.body_status
+
+gate_policy:
+  blocking:
+    - semantic_conflict
+    - placeholder_detected
+    - missing_dependency
+    - failed_cross_validation
+    - deterministic_failure
+

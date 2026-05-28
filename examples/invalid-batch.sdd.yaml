@@ -1,0 +1,62 @@
+id: SDD-INVALID-BATCH
+title: Invalid Payment Batch
+version: 1.0.0
+spec_type: batch
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic batch structure failures.
+
+scope:
+  included:
+    - Process payment records.
+  excluded:
+    - Finance adjustments.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The batch must define execution and recovery behavior.
+
+contracts:
+  batch:
+    schedule_window: ""
+    input: {}
+    output: {}
+
+dependencies:
+  - name: payment-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: process_payments
+    steps:
+      - process_records
+
+nfrs:
+  timeout_ms: 7200000
+
+edge_cases:
+  - empty_input
+
+examples:
+  - name: payment_batch
+    input:
+      accounting_date: "2026-05-27"
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.batch
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_batch_schedule_window
+    - missing_batch_input
+    - missing_batch_output
+    - missing_batch_idempotency
+    - missing_batch_reprocessing
+    - missing_batch_failure_handling

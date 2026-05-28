@@ -1,0 +1,80 @@
+{
+  "id": "SDD-INVALID-CONSISTENCY",
+  "title": "Invalid Consistency API",
+  "version": "1.0.0",
+  "spec_type": "api",
+  "validation_profile": "strict",
+  "owner": "payments-platform",
+  "status": "review",
+  "summary": "Register a card payment request with intentional consistency errors.",
+  "scope": {
+    "included": ["Create a POST endpoint."],
+    "excluded": ["Refund flow."]
+  },
+  "requirements": [
+    {
+      "id": "RQ-001",
+      "priority": "must",
+      "description": "The API must reject invalid requests."
+    }
+  ],
+  "contracts": {
+    "endpoint": {
+      "method": "POST",
+      "path": "/v1/payments",
+      "request": {
+        "required_fields": ["customer_id", "amount"],
+        "fields": {
+          "customer_id": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Payment record created."
+        }
+      }
+    }
+  },
+  "dependencies": [
+    {
+      "name": "acquirer-gateway",
+      "type": "external_api",
+      "status": "pending"
+    }
+  ],
+  "flows": [
+    {
+      "id": "FLOW-001",
+      "name": "create_payment",
+      "steps": ["validate_request", "return_response"]
+    }
+  ],
+  "nfrs": {
+    "timeout_ms": 3000
+  },
+  "edge_cases": ["invalid_currency"],
+  "examples": [
+    {
+      "name": "invalid_example",
+      "request": {
+        "customer_id": "CUS-123",
+        "card_token": "tok_123"
+      },
+      "expected_status_code": 400
+    }
+  ],
+  "traceability": {
+    "RQ-404": {
+      "implemented_by": ["contracts.endpoint.responses.400"]
+    }
+  },
+  "gate_policy": {
+    "blocking": [
+      "placeholder_detected",
+      "rule_that_does_not_exist"
+    ]
+  }
+}
+

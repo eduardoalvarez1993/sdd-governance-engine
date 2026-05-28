@@ -1,0 +1,72 @@
+id: SDD-PAYMENT-EVENT
+title: Payment Created Event
+version: 1.0.0
+spec_type: event
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Publish a payment creation event after the payment record is persisted.
+
+scope:
+  included:
+    - Publish one event for each persisted payment.
+  excluded:
+    - Ledger posting.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The event must include payment_id, customer_id and amount.
+
+contracts:
+  event:
+    topic: payments.created.v1
+    producer: payment-api
+    consumers:
+      - ledger-worker
+    versioning:
+      compatibility: backward
+      schema_version_field: event_version
+    payload:
+      payment_id:
+        type: string
+      customer_id:
+        type: string
+      amount:
+        type: integer
+
+dependencies:
+  - name: kafka-cluster
+    type: broker
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: publish_payment_created
+    steps:
+      - persist_payment
+      - publish_event
+
+nfrs:
+  timeout_ms: 1000
+
+edge_cases:
+  - broker_unavailable
+
+examples:
+  - name: payment_created
+    event:
+      payment_id: PAY-123
+      customer_id: CUS-123
+      amount: 1000
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.event.payload
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_event_topic
+    - missing_event_payload

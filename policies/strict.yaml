@@ -1,0 +1,19 @@
+profile: strict
+inherits: standard
+thresholds:
+  quality_score: 85
+  confidence_score: 85
+blocking_rules:
+  - semantic_conflict
+  - enum_mismatch
+  - invalid_range
+  - unreachable_state
+  - impossible_output
+  - unapproved_dependency
+  - circular_dependency
+  - failed_cross_validation
+required_sections:
+  - nfrs
+  - flows
+  - traceability
+

@@ -1,0 +1,78 @@
+id: SDD-INVALID-SEMANTIC-API
+title: Invalid Semantic API
+version: 1.0.0
+spec_type: api
+validation_profile: strict
+owner: payments-platform
+status: review
+summary: Fixture proving deterministic semantic validation failures.
+
+scope:
+  included:
+    - Validate enum and range consistency.
+  excluded:
+    - Runtime authorization.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The API must accept only supported currencies and positive amounts.
+
+contracts:
+  endpoint:
+    method: POST
+    path: /v1/payments
+    request:
+      required_fields:
+        - currency
+        - amount
+      fields:
+        currency:
+          type: string
+          enum:
+            - BRL
+        amount:
+          type: integer
+          minimum: 100
+          maximum: 10
+    responses:
+      "201":
+        description: Created.
+      "400":
+        description: Invalid request.
+
+dependencies:
+  - name: payment-database
+    type: database
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: create_payment
+    steps:
+      - validate_request
+      - return_response
+
+nfrs:
+  timeout_ms: 3000
+
+edge_cases:
+  - invalid_currency
+
+examples:
+  - name: unsupported_currency
+    request:
+      currency: USD
+      amount: 50
+    expected_status_code: 400
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.endpoint.request.fields.currency
+      - contracts.endpoint.request.fields.amount
+
+gate_policy:
+  blocking:
+    - enum_mismatch
+    - invalid_range

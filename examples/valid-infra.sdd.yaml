@@ -1,0 +1,69 @@
+id: SDD-PAYMENT-INFRA
+title: Payment Worker Queue Infra
+version: 1.0.0
+spec_type: infra
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Provision the queue used by the payment worker.
+
+scope:
+  included:
+    - Create the production payment worker queue.
+  excluded:
+    - Worker application deployment.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The queue must be encrypted and sized for peak payment volume.
+
+contracts:
+  infra:
+    target_resource: payment-worker-queue
+    environment: production
+    security:
+      encryption: required
+      access_policy: payment-worker-only
+    capacity:
+      max_messages: 100000
+      scale_alarm_depth: 50000
+    rollback:
+      - Restore previous queue policy.
+      - Disable new producer route.
+
+dependencies:
+  - name: cloud-account
+    type: cloud
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: provision_queue
+    steps:
+      - create_queue
+      - apply_security_policy
+      - validate_capacity_alarm
+
+nfrs:
+  timeout_ms: 300000
+
+edge_cases:
+  - policy_apply_failed
+
+examples:
+  - name: encrypted_queue
+    resource: payment-worker-queue
+    encryption: required
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.infra.security
+      - contracts.infra.capacity
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_infra_target_resource
+    - missing_infra_security

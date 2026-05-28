@@ -1,0 +1,66 @@
+id: SDD-REAL-EVENT-VERSIONING
+title: Customer Updated Event
+version: 1.0.0
+spec_type: event
+validation_profile: standard
+owner: customer-platform
+status: review
+summary: Publish customer profile changes to downstream systems.
+
+scope:
+  included:
+    - Publish customer profile updates.
+  excluded:
+    - Downstream cache invalidation.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The event must be consumable by billing and support systems.
+
+contracts:
+  event:
+    topic: customer.updated
+    producer: customer-api
+    consumers:
+      - billing-sync
+      - support-search-indexer
+    payload:
+      customer_id:
+        type: string
+      email:
+        type: string
+
+dependencies:
+  - name: kafka-cluster
+    type: broker
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: publish_customer_update
+    steps:
+      - persist_profile
+      - publish_event
+
+nfrs:
+  timeout_ms: 1000
+
+edge_cases:
+  - duplicate_update
+
+examples:
+  - name: email_changed
+    event:
+      customer_id: CUS-123
+      email: user@example.com
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.event.payload
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_event_versioning

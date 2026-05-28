@@ -1,0 +1,25 @@
+[project]
+name = "sdd-governance-engine"
+version = "0.1.0"
+description = "Deterministic specification governance engine for SDD workflows."
+requires-python = ">=3.11"
+dependencies = [
+  "pyyaml>=6.0.0",
+  "mcp>=1.0.0"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0"
+]
+
+[project.scripts]
+sdd = "sdd_governance_engine.cli.main:main"
+sdd-mcp = "sdd_governance_engine.mcp.server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

@@ -1,0 +1,19 @@
+profile: standard
+inherits: lightweight
+thresholds:
+  quality_score: 75
+  confidence_score: 75
+blocking_rules:
+  - missing_required_field
+  - placeholder_detected
+  - generic_example_detected
+  - missing_dependency
+  - deterministic_failure
+  - ambiguous_error_handling
+required_sections:
+  - contracts
+  - dependencies
+  - edge_cases
+  - examples
+  - gate_policy
+

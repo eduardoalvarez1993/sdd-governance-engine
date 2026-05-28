@@ -1,0 +1,17 @@
+profile: enterprise
+inherits: strict
+thresholds:
+  quality_score: 90
+  confidence_score: 90
+blocking_rules:
+  - breaking_change_undeclared
+  - rollback_missing
+  - backward_compatibility_unknown
+  - coverage_gap
+required_sections:
+  - versioning
+  - auditability
+  - observability
+  - rollback
+  - compliance
+

@@ -1,0 +1,77 @@
+id: SDD-PAYMENT-UI
+title: Payment Form UI
+version: 1.0.0
+spec_type: ui
+validation_profile: standard
+owner: payments-platform
+status: review
+summary: Render a payment form with deterministic states and actions.
+
+scope:
+  included:
+    - Payment amount and card token fields.
+    - Submit and cancel actions.
+  excluded:
+    - Stored card management.
+
+requirements:
+  - id: RQ-001
+    priority: must
+    description: The form must show validation errors before submission.
+
+contracts:
+  ui:
+    screen: PaymentForm
+    visual_states:
+      - empty
+      - editing
+      - submitting
+      - success
+    user_events:
+      - submit_payment
+      - cancel_payment
+    error_states:
+      validation_error:
+        message: Show field-level validation messages.
+      gateway_unavailable:
+        message: Show retry action.
+    responsive_behavior:
+      mobile: Single column form with fixed action bar.
+      desktop: Two column form with actions aligned to the end.
+
+dependencies:
+  - name: payment-api
+    type: internal_api
+    status: approved
+
+flows:
+  - id: FLOW-001
+    name: submit_payment_form
+    steps:
+      - fill_fields
+      - submit_payment
+      - render_result
+
+nfrs:
+  timeout_ms: 3000
+
+edge_cases:
+  - invalid_amount
+  - gateway_unavailable
+
+examples:
+  - name: invalid_amount_message
+    input:
+      amount: 0
+    expected_state: validation_error
+
+traceability:
+  RQ-001:
+    implemented_by:
+      - contracts.ui.error_states.validation_error
+
+gate_policy:
+  blocking:
+    - placeholder_detected
+    - missing_ui_target
+    - missing_ui_visual_states
